@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI PPT Generator</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+  
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(145deg, #f9fafc 0%, #f1f5f9 100%);
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 20px 40px -12px rgba(0,0,0,0.08);
+    }
+    .slide {
+      aspect-ratio: 16 / 9;
+      border-radius: 24px;
+      overflow-y: auto;
+      background: white;
+      box-shadow: 0 12px 30px -8px rgba(0,0,0,0.08);
+      transition: 0.2s;
+      padding: 2.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .slide:hover {
+      box-shadow: 0 24px 46px -12px rgba(37,99,235,0.2);
+    }
+    .color-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: 0.15s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .color-dot.active {
+      border: 2px solid #1e293b;
+      transform: scale(1.15);
+      box-shadow: 0 0 0 2px white, 0 0 0 4px #3b82f6;
+    }
+    .bg-grid {
+      background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none" stroke="rgba(148,163,184,0.06)"><path d="M0 .5H32M.5 0V32"/></svg>');
+    }
+    .btn-glow {
+      transition: 0.2s;
+    }
+    .btn-glow:hover {
+      box-shadow: 0 10px 25px -5px rgba(37,99,235,0.3);
+    }
+    .slide-content-centered {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      width: 100%;
+      text-align: center;
+    }
+    .bullet-list-centered {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      list-style: none;
+      padding: 0;
+      margin: 2rem 0 0 0;
+      width: 100%;
+    }
+    .bullet-list-centered li {
+      text-align: center;
+      margin-bottom: 1rem;
+      width: 100%;
+      font-size: 1.2rem;
+      line-height: 1.6;
+    }
+    .slide-title {
+      margin-bottom: 3rem !important;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased bg-grid">
+
+<header class="fixed top-0 left-0 w-full z-50 glass-card border-b border-white/30">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+    <div class="flex items-center gap-3">
+      <i class="fas fa-robot text-2xl text-blue-600"></i>
+      <h1 class="text-xl font-bold bg-gradient-to-r from-blue-700 to-indigo-700 bg-clip-text text-transparent">AI PPT Studio</h1>
+    </div>
+    <button id="menuBtn" class="md:hidden text-2xl text-slate-600"><i class="fas fa-bars"></i></button>
+    <nav class="hidden md:flex gap-8 text-sm font-medium">
+      <a href="https://t.me/+owOqR_gN5ERkMGQ1" class="hover:text-blue-600 flex items-center gap-1"><i class="fas fa-arrow-right w-4"></i> m</a>
+    </nav>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="pt-36 max-w-7xl mx-auto px-6 pb-16">
+
+  <!-- Hero -->
+  <div class="text-center mb-10">
+    <span class="inline-flex items-center bg-blue-100/70 text-blue-700 px-4 py-1.5 rounded-full text-sm font-medium mb-4">
+      <i class="fas fa-check-circle mr-2"></i> 100% AI · instant slides
+    </span>
+    <h2 class="text-5xl md:text-6xl font-extrabold tracking-tight mb-5 bg-gradient-to-r from-slate-800 to-slate-600 bg-clip-text text-transparent">
+      Presentation.<br><span class="text-blue-600">Intelligent. Beautiful.</span>
+    </h2>
+  </div>
+
+  <!-- CONTROL PANEL -->
+  <div class="glass-card rounded-3xl p-8 mb-12 border border-white/60 shadow-xl">
+    
+    <!-- 3 col: prompt / import -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+      <div class="lg:col-span-2 space-y-3">
+        <label class="block text-xs uppercase font-semibold text-slate-500"><i class="fas fa-pen-nib mr-1"></i> TOPIC OR PASTE CONTENT</label>
+        <textarea id="prompt" rows="3"
+          class="w-full border-0 bg-white/70 backdrop-blur-sm rounded-2xl p-5 text-base focus:outline-none focus:ring-2 focus:ring-blue-400/70 transition resize-none shadow-sm"
+          placeholder="e.g. Artificial Intelligence in Healthcare">Artificial Intelligence in Healthcare</textarea>
+        <p class="text-xs text-slate-400 flex items-center gap-2"><i class="fas fa-info-circle"></i> Turn prompts, rough notes, or old PPTs into sleek slides.</p>
+      </div>
+      
+      <div class="space-y-3">
+        <label class="block text-xs uppercase font-semibold text-slate-500"><i class="fas fa-upload mr-1"></i> IMPORT PPT </label>
+        <div class="bg-white/70 rounded-2xl p-4 border-2 border-dashed border-slate-300 hover:border-blue-400 transition flex flex-col items-center">
+          <i class="fas fa-file-powerpoint text-3xl text-blue-600/70 mb-2"></i>
+          <input type="file" id="pptImport" accept=".pptx,.ppt" class="text-xs w-full file:mr-4 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700">
+          <p class="text-xs text-slate-400 mt-2">Extracts Topic Name</p>
+        </div>
+      </div>
+    </div>
+    
+
+    <div class="flex flex-wrap items-end gap-8 mb-8">
+      <div>
+        <label class="block text-xs uppercase font-semibold text-slate-500 mb-3"><i class="fas fa-palette mr-1"></i> THEMES</label>
+        <div class="flex flex-wrap gap-3 items-center">
+
+          <div id="styleLight" class="color-dot active bg-white border-2 border-slate-300" data-style="light" data-label="Light"></div>
+          <div id="styleDark"  class="color-dot bg-slate-800" data-style="dark" data-label="Dark"></div>
+          <div id="styleOcean" class="color-dot bg-gradient-to-br from-cyan-400 to-blue-500" data-style="ocean" data-label="Ocean"></div>
+          <div id="styleForest" class="color-dot bg-gradient-to-br from-emerald-400 to-teal-600" data-style="forest" data-label="Forest"></div>
+          <div id="styleSunset" class="color-dot bg-gradient-to-br from-orange-400 to-rose-500" data-style="sunset" data-label="Sunset"></div>
+          <div id="styleLavender" class="color-dot bg-gradient-to-br from-purple-400 to-pink-500" data-style="lavender" data-label="Lavender"></div>
+          <div id="styleMidnight" class="color-dot bg-gradient-to-br from-indigo-900 to-blue-900" data-style="midnight" data-label="Midnight"></div>
+          <div id="styleCoral" class="color-dot bg-gradient-to-br from-rose-400 to-red-500" data-style="coral" data-label="Coral"></div>
+          <div id="styleMint" class="color-dot bg-gradient-to-br from-green-300 to-emerald-500" data-style="mint" data-label="Mint"></div>
+          <div id="styleRoyal" class="color-dot bg-gradient-to-br from-violet-700 to-purple-900" data-style="royal" data-label="Royal"></div>
+          <div id="styleWarm" class="color-dot bg-gradient-to-br from-amber-300 to-yellow-600" data-style="warm" data-label="Warm"></div>
+          <div id="styleCool" class="color-dot bg-gradient-to-br from-slate-400 to-slate-700" data-style="cool" data-label="Cool"></div>
+        </div>
+        <span class="text-sm font-medium text-slate-600 ml-2 mt-2 inline-block" id="activeStyleLabel">Light</span>
+      </div>
+      
+      <div class="min-w-[200px]">
+        <label class="block text-xs uppercase font-semibold text-slate-500 mb-2"><i class="fas fa-layer-group mr-1"></i> CONTENT SLIDES: <span id="slideCountValue" class="text-blue-700 font-bold">5</span></label>
+        <input type="range" id="slideRange" min="2" max="15" value="5" step="1" class="w-full accent-blue-600">
+        <div class="flex justify-between text-xs text-slate-400 mt-1 px-1">
+          <span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>15</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">+ Title + Thankyou = Total Slides</p>
+      </div>
+    </div>
+    
+    <!-- Buttons -->
+    <div class="flex flex-wrap gap-4">
+      <button onclick="generatePPT()" class="btn-glow bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-8 py-3.5 rounded-xl font-semibold flex items-center gap-2 shadow-lg">
+        <i class="fas fa-wand-magic-sparkles"></i> Generate Slides
+      </button>
+      
+      <button onclick="downloadWorkingPPTX()" class="btn-glow bg-green-600 hover:bg-green-700 text-white px-8 py-3.5 rounded-xl font-semibold flex items-center gap-2 shadow-lg">
+        <i class="fas fa-file-powerpoint"></i> Download PPTX
+      </button>
+    </div>
+  </div>
+
+  <!-- SLIDES PREVIEW -->
+  <section>
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+        <i class="fas fa-display text-blue-600"></i> Slide Preview <small class="text-sm text-slate-400 font-normal"> (Ai Can Make Mistakes, Please Double Check Your Slides.)</small>
+      </h3>
+      <span id="slideCounter" class="bg-slate-200/70 px-4 py-1.5 rounded-full text-xs font-semibold">0/0</span>
+    </div>
+    <div id="slides" class="space-y-8"></div>
+    <div id="emptyState" class="text-center py-24 text-slate-400 border-2 border-dashed border-slate-200 rounded-3xl mt-4 bg-white/40">
+      <i class="fas fa-file-alt text-5xl mb-4 text-slate-300"></i>
+      <p class="text-lg font-medium">No Slides Yet</p>
+      <p class="text-sm mt-1">Enter a Topic and Generate</p>
+    </div>
+  </section>
+</main>
+
+<footer class="mt-20 py-6 bg-white/60 backdrop-blur-sm border-t">
+  <div class="max-w-7xl mx-auto px-6 text-center text-sm text-slate-500">
+    © 2026 AI PPT Studio — Made With ❤️ by <a href="https://t.me/Toxicadminn"></a>Toxic
+  </div>
+</footer>
+
+<script>
+
+  const API_KEY = "YOUR_AP_KEY_HERE";
+  const slidesEl = document.getElementById('slides');
+  const emptyState = document.getElementById('emptyState');
+  const slideCounter = document.getElementById('slideCounter');
+  
+
+  let currentStyle = 'light';
+  let contentSlidesWanted = 5;
+  let generatedSlides = [];
+  let topicTitle = "Artificial Intelligence in Healthcare";
+  
+
+  function getThemeColors(style) {
+    switch(style) {
+      case 'dark':
+        return { bg: '1E293B', title: 'F8FAFC', body: 'E2E8F0', accent: '3B82F6' };
+      case 'ocean':
+        return { bg: 'E0F2FE', title: '0F172A', body: '334155', accent: '0284C7' };
+      case 'forest':
+        return { bg: 'ECFDF5', title: '0F172A', body: '334155', accent: '059669' };
+      case 'sunset':
+        return { bg: 'FFF7ED', title: '0F172A', body: '334155', accent: 'EA580C' };
+      case 'lavender':
+        return { bg: 'FAF5FF', title: '1E1B4B', body: '4C1D95', accent: '7C3AED' };
+      case 'midnight':
+        return { bg: '0F172A', title: 'F8FAFC', body: 'CBD5E1', accent: '38BDF8' };
+      case 'coral':
+        return { bg: 'FFF1F2', title: '881337', body: '9F1239', accent: 'E11D48' };
+      case 'mint':
+        return { bg: 'F0FDF4', title: '14532D', body: '166534', accent: '22C55E' };
+      case 'royal':
+        return { bg: '2E1065', title: 'F5F3FF', body: 'DDD6FE', accent: 'A78BFA' };
+      case 'warm':
+        return { bg: 'FFFBEB', title: '78350F', body: '92400E', accent: 'F59E0B' };
+      case 'cool':
+        return { bg: 'F1F5F9', title: '0F172A', body: '334155', accent: '64748B' };
+      default: // light
+        return { bg: 'FFFFFF', title: '0F172A', body: '334155', accent: '2563EB' };
+    }
+  }
+
+
+  const styleDots = document.querySelectorAll('.color-dot');
+  styleDots.forEach(dot => {
+    dot.addEventListener('click', function() {
+      styleDots.forEach(d => d.classList.remove('active'));
+      this.classList.add('active');
+      currentStyle = this.dataset.style;
+      document.getElementById('activeStyleLabel').innerText = this.dataset.label || this.dataset.style;
+    });
+  });
+
+  const range = document.getElementById('slideRange');
+  const slideCountVal = document.getElementById('slideCountValue');
+  range.addEventListener('input', function() {
+    contentSlidesWanted = parseInt(this.value);
+    slideCountVal.innerText = contentSlidesWanted;
+  });
+  contentSlidesWanted = parseInt(range.value);
+  
+  document.getElementById('menuBtn').onclick = () => {
+    document.getElementById('mobileMenu').classList.toggle('hidden');
+  };
+
+  // ========== IMPORT PPT ==========
+  document.getElementById('pptImport').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+      let name = file.name.replace(/\.(pptx|ppt)$/i, '').replace(/[-_]/g, ' ');
+      document.getElementById('prompt').value = name;
+      alert(`📁 Imported: "${name}". Now Generate Slides.`);
+    }
+  });
+
+  // ========== STYLE UTILS ==========
+  function getSlideBg() {
+    switch(currentStyle) {
+      case 'dark': return 'bg-slate-900 text-white';
+      case 'ocean': return 'bg-gradient-to-br from-sky-50 to-indigo-100 text-slate-800';
+      case 'forest': return 'bg-gradient-to-br from-emerald-50 to-teal-100 text-slate-800';
+      case 'sunset': return 'bg-gradient-to-br from-amber-50 to-orange-100 text-slate-800';
+      case 'lavender': return 'bg-gradient-to-br from-purple-50 to-pink-100 text-slate-800';
+      case 'midnight': return 'bg-slate-900 text-white';
+      case 'coral': return 'bg-gradient-to-br from-rose-50 to-red-100 text-slate-800';
+      case 'mint': return 'bg-gradient-to-br from-green-50 to-emerald-100 text-slate-800';
+      case 'royal': return 'bg-purple-900 text-white';
+      case 'warm': return 'bg-gradient-to-br from-amber-50 to-yellow-100 text-slate-800';
+      case 'cool': return 'bg-gradient-to-br from-slate-100 to-slate-200 text-slate-800';
+      default: return 'bg-white text-slate-800';
+    }
+  }
+  
+  function getTitleColor() {
+    const darkThemes = ['dark', 'midnight', 'royal'];
+    return darkThemes.includes(currentStyle) ? 'text-white' : 'text-slate-900';
+  }
+  
+  function getBulletColor() {
+    const darkThemes = ['dark', 'midnight', 'royal'];
+    return darkThemes.includes(currentStyle) ? 'text-slate-300' : 'text-slate-700';
+  }
+
+  // ========== GENERATE SLIDES ==========
+  async function generatePPT() {
+    const promptInput = document.getElementById('prompt').value.trim();
+    if (promptInput) topicTitle = promptInput;
+    else topicTitle = "AI Presentation";
+    
+    emptyState?.classList.add('hidden');
+    slidesEl.innerHTML = `<div class="glass-card p-12 text-center"><i class="fas fa-circle-notch fa-spin text-4xl text-blue-600 mb-4"></i><p class="text-lg font-medium">Generating ${contentSlidesWanted} content slides...</p></div>`;
+    
+    const aiPrompt = `
+Create a presentation about: "${topicTitle}".
+Generate EXACTLY ${contentSlidesWanted} content slides. 
+Each slide format:
+TITLE: (concise title)
+BULLETS: 
+- bullet point 1
+- bullet point 2
+- bullet point 3
+- bullet point 4
+---
+Return only the ${contentSlidesWanted} content blocks.
+    `;
+
+    try {
+      const res = await fetch(`https://gen.pollinations.ai/text/${encodeURIComponent(aiPrompt)}?key=${API_KEY}`);
+      let aiText = await res.text();
+      renderAllSlides(aiText);
+    } catch (e) {
+      console.warn("API error, using fallback");
+      renderFallbackSlides();
+    }
+  }
+
+  function renderAllSlides(aiResponse) {
+    slidesEl.innerHTML = '';
+    
+    // Title slide
+    const titleSlideData = {
+      type: 'title',
+      title: topicTitle,
+      subtitle: " "
+    };
+    
+    // Parse content slides
+    const blocks = aiResponse.split('TITLE:').filter(b => b.trim().length > 5);
+    let contentSlides = [];
+    
+    for (let i = 0; i < contentSlidesWanted; i++) {
+      if (i < blocks.length) {
+        const block = blocks[i];
+        const title = block.match(/(.+?)\n/)?.[1]?.trim() || `Key Insight ${i+1}`;
+        const bulletsRaw = block.match(/BULLETS:([\s\S]*?)(?=TITLE:|$)/)?.[1] || "";
+        let bulletItems = bulletsRaw.split('-').map(b => b.trim()).filter(b => b.length > 1 && !b.includes('BULLETS:'));
+        if (bulletItems.length === 0) bulletItems = ["AI generated insight", "Editable slide", "Professional template"];
+        contentSlides.push({ 
+          type: 'content',
+          title, 
+          bulletItems 
+        });
+      } else {
+        contentSlides.push({
+          type: 'content',
+          title: `Slide ${i+1}`,
+          bulletItems: ["Key point", "Supporting detail", "Conclusion", "Next steps"]
+        });
+      }
+    }
+    
+    // Thank you slide
+    const thankYouSlide = {
+      type: 'thankyou',
+      title: "Thank You",
+      subtitle: "Questions & Discussion"
+    };
+    
+    generatedSlides = [titleSlideData, ...contentSlides, thankYouSlide];
+    
+    // Render
+    createTitleSlide(titleSlideData);
+    contentSlides.forEach(slide => createContentSlideCentered(slide));
+    createThankYouSlide(thankYouSlide);
+    
+    slideCounter.innerText = `${generatedSlides.length}/${contentSlidesWanted + 2}`;
+  }
+
+  // ----- PREVIEW SLIDES -----
+  function createTitleSlide(data) {
+    const slideDiv = document.createElement('div');
+    slideDiv.className = `slide ${getSlideBg()}`;
+    slideDiv.innerHTML = `
+      <div class="slide-content-centered">
+        <h2 class="text-5xl md:text-6xl font-extrabold mb-8 ${getTitleColor()}">${data.title}</h2>
+        <p class="text-xl md:text-2xl opacity-80 ${getBulletColor()}">${data.subtitle}</p>
+      </div>
+    `;
+    slidesEl.appendChild(slideDiv);
+  }
+
+  function createContentSlideCentered(slide) {
+    const slideDiv = document.createElement('div');
+    slideDiv.className = `slide ${getSlideBg()}`;
+    
+    const bulletHtml = slide.bulletItems.map(b => 
+      `<li class="text-center text-lg md:text-xl mb-4"><span class="text-blue-500 font-bold text-2xl mr-3">•</span><span class="${getBulletColor()}">${b}</span></li>`
+    ).join('');
+    
+    slideDiv.innerHTML = `
+      <div class="slide-content-centered">
+        <h3 class="text-3xl md:text-4xl font-bold mb-12 ${getTitleColor()}">${slide.title}</h3>
+        <ul class="bullet-list-centered" style="margin-top: 1rem;">
+          ${bulletHtml}
+        </ul>
+      </div>
+    `;
+    slidesEl.appendChild(slideDiv);
+  }
+
+  function createThankYouSlide(data) {
+    const slideDiv = document.createElement('div');
+    slideDiv.className = `slide ${getSlideBg()}`;
+    slideDiv.innerHTML = `
+      <div class="slide-content-centered">
+        <h2 class="text-5xl md:text-6xl font-extrabold mb-8 ${getTitleColor()}">${data.title}</h2>
+        <p class="text-xl md:text-2xl opacity-80 ${getBulletColor()} mb-8">${data.subtitle}</p>
+        <div class="w-24 h-0.5 bg-blue-500 mb-8"></div>
+        <p class="text-lg opacity-70"> </p>
+      </div>
+    `;
+    slidesEl.appendChild(slideDiv);
+  }
+
+  function renderFallbackSlides() {
+    slidesEl.innerHTML = '';
+    createTitleSlide({ title: topicTitle, subtitle: " " });
+    
+    let fallbackContent = [];
+    for (let i = 0; i < contentSlidesWanted; i++) {
+      fallbackContent.push({
+        title: `Key Insight ${i+1}`,
+        bulletItems: ['AI driven insights', 'Editable text', 'Professional formatting', 'Clean design']
+      });
+    }
+    fallbackContent.forEach(s => createContentSlideCentered(s));
+    createThankYouSlide({ title: "Thank You", subtitle: "Questions & Discussion" });
+    
+    generatedSlides = [
+      { type: 'title', title: topicTitle, subtitle: " " },
+      ...fallbackContent.map(s => ({ type: 'content', ...s })),
+      { type: 'thankyou', title: "Thank You", subtitle: "Questions & Discussion" }
+    ];
+    
+    slideCounter.innerText = `${generatedSlides.length}/${contentSlidesWanted + 2}`;
+  }
+
+  // ========== ✅ PERFECT POWERPOINT POSITIONING - FIXED ==========
+  function downloadWorkingPPTX() {
+    if (!generatedSlides || generatedSlides.length === 0) {
+      alert("❌ Please generate slides first.");
+      return;
+    }
+    
+    try {
+      if (event?.target) {
+        event.target.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating exact positioning PPTX...';
+      }
+      
+      const PptxGenJS = window.PptxGenJS;
+      const pptx = new PptxGenJS();
+      
+      // CRITICAL: Set exact dimensions for PowerPoint compatibility
+      pptx.layout = 'LAYOUT_WIDE';
+      pptx.defineLayout({
+        name: 'CUSTOM_WIDE',
+        width: 13.333,  // 16:9 ratio (13.33" x 7.5")
+        height: 7.5
+      });
+      pptx.layout = 'CUSTOM_WIDE';
+      
+      const colors = getThemeColors(currentStyle);
+      
+      // Create master slide for consistent positioning
+      pptx.defineSlideMaster({
+        title: 'CENTERED_MASTER',
+        background: { fill: colors.bg },
+        objects: []
+      });
+      
+      // Create slides with EXACT positioning that PowerPoint respects
+      generatedSlides.forEach((slide) => {
+        const pptSlide = pptx.addSlide({ masterName: 'CENTERED_MASTER' });
+        
+        if (slide.type === 'title') {
+          // TITLE SLIDE - Fixed exact positioning
+          pptSlide.addText(slide.title, {
+            x: 0.5, y: 2.0, w: 12.333, h: 1.2,
+            fontSize: 44, bold: true,
+            color: colors.title,
+            align: 'center',
+            valign: 'middle'
+          });
+          pptSlide.addText(slide.subtitle, {
+            x: 0.5, y: 3.5, w: 12.333, h: 0.8,
+            fontSize: 24,
+            color: colors.body,
+            align: 'center',
+            valign: 'middle'
+          });
+        } 
+        else if (slide.type === 'thankyou') {
+          // THANK YOU SLIDE - Fixed exact positioning
+          pptSlide.addText(slide.title, {
+            x: 0.5, y: 2.0, w: 12.333, h: 1.2,
+            fontSize: 48, bold: true,
+            color: colors.title,
+            align: 'center',
+            valign: 'middle'
+          });
+          pptSlide.addText(slide.subtitle, {
+            x: 0.5, y: 3.5, w: 12.333, h: 0.8,
+            fontSize: 24,
+            color: colors.body,
+            align: 'center',
+            valign: 'middle'
+          });
+          pptSlide.addText(" ", {
+            x: 0.5, y: 5.0, w: 12.333, h: 0.5,
+            fontSize: 18,
+            color: colors.body,
+            align: 'center',
+            valign: 'middle',
+            italic: true
+          });
+        }
+        else {
+          // CONTENT SLIDE - CRITICAL FIX: Use full width and exact Y positions
+          // Title at exact position
+          pptSlide.addText(slide.title, {
+            x: 0.5, y: 0.8, w: 12.333, h: 0.9,
+            fontSize: 36, bold: true,
+            color: colors.title,
+            align: 'center',
+            valign: 'middle'
+          });
+          
+          // BIG GAP - bullets start at exact Y=2.2 (1.4 inches below title)
+          let yPos = 2.2;
+          const bulletSpacing = 0.6;  // Generous spacing between bullets
+          
+          if (slide.bulletItems && slide.bulletItems.length) {
+            const bulletsToShow = slide.bulletItems.slice(0, 5);
+            
+            bulletsToShow.forEach((bullet) => {
+              // Use full width and exact positioning
+              pptSlide.addText(`•  ${bullet}`, {
+                x: 0.5, y: yPos, w: 12.333, h: 0.55,
+                fontSize: 22,
+                color: colors.body,
+                align: 'center',
+                valign: 'middle',
+                bullet: false,
+                bold: false
+              });
+              yPos += bulletSpacing;
+            });
+          }
+        }
+      });
+      
+      // Download with exact positioning preserved
+      const filename = `${topicTitle.replace(/[^a-z0-9]/gi, '_')}_Exact_Positioning.pptx`;
+      
+      pptx.writeFile({ fileName: filename })
+        .then(() => {
+          console.log('✅ PPTX downloaded');
+          if (event?.target) {
+            event.target.innerHTML = '<i class="fas fa-file-powerpoint"></i> ⬇️ PPTX';
+          }
+        })
+        .catch((err) => {
+          console.error('WriteFile error:', err);
+          try {
+            pptx.saveAs(filename);
+          } catch (saveErr) {
+            alert('❌ Download failed. Please try again.');
+          }
+          if (event?.target) {
+            event.target.innerHTML = '<i class="fas fa-file-powerpoint"></i> ⬇️ PPTX';
+          }
+        });
+        
+    } catch (err) {
+      console.error('Fatal PPTX error:', err);
+      alert('❌ Could not generate PPTX. Please refresh and try again.');
+      if (event?.target) {
+        event.target.innerHTML = '<i class="fas fa-file-powerpoint"></i> ⬇️ PPTX';
+      }
+    }
+  }
+
+  window.generatePPT = generatePPT;
+  window.downloadWorkingPPTX = downloadWorkingPPTX;
+
+  window.onload = () => {
+    document.getElementById('activeStyleLabel').innerText = 'Light';
+  };
+</script>
+
+<!-- FileSaver fallback -->
+<script>
+  if (typeof window.saveAs === 'undefined') {
+    window.saveAs = function(blob, filename) {
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    };
+  }
+</script>
+
+</body>
+</html>
